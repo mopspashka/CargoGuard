@@ -1,12 +1,16 @@
 <div align="center">
 
+<img src="frontend/assets/logo-5post.svg" alt="5Post × CargoGuard" width="144" />
+
+<br />
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
   <img src="assets/banner-dark.svg" alt="CargoGuard banner">
 </picture>
 
-# CargoGuard
+# CargoGuard (5Post)
 
 [English](#en) · [Русский](#ru)
 
@@ -14,68 +18,136 @@
 
 ---
 <a id="en"></a>
-A C2C parcel integrity inspection, anti-fraud, and escrow workflow system designed for 5Post pickup points. Currently under active development: the modular browser frontend works standalone on `localStorage`, while the Python REST API backend directory is scaffolded to the documented contract.
+A collaborative C2C parcel integrity inspection, anti-fraud, and escrow workflow system for 5Post pickup points. Built as a two-part team project: **Frontend** by [mopspashka](https://github.com/mopspashka) and **Backend** by [Clawdovik](https://github.com/Clawdovik).
 
-<!-- TODO: добавить скриншот рабочего стола контролёра, бухгалтерии и журнала операций -->
+<!-- TODO: добавить скриншоты интерфейса контролёра, бухгалтерии, админ-панели и журнала операций -->
 
-### Features
+### Contributors & Branches
 
-- **Role-based workspace (`controller`, `accounting`, `admin`)**: dynamically switches accessible tabs, permissions, and active employee metadata.
-- **Controller inspection desk**: supports both outbound dispatch (`warehouse_send`) and pickup-point return checks (`warehouse_return`) across three weight categories (`0–3 kg`, `3–20 kg`, `20+ kg`).
-- **Simulated AI QR scan & mandatory checklist**: locks approval until QR scanning finishes and all three inspection steps are checked, while keeping defect/substitution rejection unlocked after scan.
-- **Accounting & escrow module**: creates new orders with fund freeze, previews and deducts platform commission (default `3%`, `97%` seller payout), settles completed pickups (`deal_closed`), or routes refusals to return inspection.
-- **Admin panel & audit log**: configures commission rate (`0–25%`) and weight tariffs, displays staff access table, deletes orders/logs (read-only audit log for non-admin roles), and resets demo data.
-- **Light / dark UI theme**: persisted in `localStorage` (`cargoguard_5post_theme_v1`).
+| Role | Author | Branch | Scope |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | [mopspashka](https://github.com/mopspashka) | `frontend/ui` | Modular browser UI (`frontend/`), role switching, QR scan flow, escrow calculations, light/dark themes, `localStorage` standalone mode |
+| **Backend** | [Clawdovik](https://github.com/Clawdovik) | `backend/mongo` | `FastAPI` + `MongoDB` (`pymongo`) REST API (`backend/`), server-side weight/commission rules, parcel photo upload validation (`0–3 kg`), `security` role integration, `pytest` rules suite |
+| **Overview** | Shared | `main` | Repository entry point, documentation, and standalone frontend baseline |
 
-### Architecture & Tech Stack
+### Key Features
 
-- **Frontend**: `HTML5`, `CSS3` (custom properties, responsive layout, animations), `Vanilla JavaScript` loaded in dependency order so `frontend/index.html` runs directly over `file://` without a build step.
-- **Persistence & API integration**: uses `StorageService` (`localStorage`) by default; on startup, `ApiService` probes `GET http://127.0.0.1:8000/api/state` and switches to live API calls when the backend is available.
-- **Backend contract (`backend/README.md`)**: defines `GET /api/state`, `POST /api/orders`, `POST /api/orders/:id/inspect`, `POST /api/orders/:id/complete`, `POST /api/orders/:id/return`, `POST /api/admin/settings`, `DELETE /api/orders/:id`, and `DELETE /api/logs/:id` (implementation in `backend/database/`, `backend/models/`, `backend/routes/` is pending).
+- **Role-based workspace**:
+  - **Controller (`controller`)**: inbound dispatch (`warehouse_send`) and pickup-point return checks (`warehouse_return`), weight groups (`0–3 kg`, `3–20 kg`, `20+ kg`), simulated AI QR scanning, mandatory 3-step checklist before approval, and shift output tracking.
+  - **Accounting (`accounting`)**: order creation with fund freezing, automatic platform commission calculation (default `3%`, seller payout `97%`), deal completion (`deal_closed`), and customer refusal routing.
+  - **Admin (`admin`)**: commission (`0–25%`) and weight tariff configuration, employee directory, order/log deletion, and demo reset.
+  - **Audit & Security Log**: action history with `ReadOnly` access for operational roles (and dedicated `security` role view on `backend/mongo`).
+- **Dual execution mode**:
+  - **Standalone (`main` / `frontend/ui`)**: opens directly via `frontend/index.html` (`file://` compatible) and persists state in `localStorage`.
+  - **Full-stack (`backend/mongo`)**: connects to the `FastAPI` + `MongoDB` server on `http://127.0.0.1:8000` with enforced `0–3 kg` inspection photo checks (`HTTP 409` without photo) and persisted collections (`cargoguard`).
+
+### Tech Stack
+
+- **Frontend (`frontend/ui`)**: `HTML5`, `CSS3` (light/dark CSS variables, responsive grids, animations), `Vanilla JavaScript` (`StorageService`, `ApiService`)
+- **Backend (`backend/mongo`)**: `Python 3`, `FastAPI`, `Uvicorn`, `PyMongo` (`MongoDB`), `Pillow`, `pytest`, `httpx`
 
 ### Running Locally
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/mopspashka/CargoGuard.git
-   cd CargoGuard
-   ```
-2. Open `frontend/index.html` directly in any modern browser, or serve `frontend/` over HTTP:
-   ```bash
-   python -m http.server 8080 --directory frontend
-   ```
-   Then open `http://localhost:8080`.
+#### 1. Frontend only (`frontend/ui` or `main`)
+
+```bash
+git clone https://github.com/mopspashka/CargoGuard.git
+cd CargoGuard
+git checkout frontend/ui
+```
+
+Open `frontend/index.html` directly in your browser, or run a local static server:
+
+```bash
+python -m http.server 8080 --directory frontend
+```
+
+#### 2. Full-stack stand with MongoDB (`backend/mongo`)
+
+Requires **Python 3** and a running **MongoDB** service on `127.0.0.1:27017`.
+
+```powershell
+git checkout backend/mongo
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Then open `http://127.0.0.1:8000/` (or double-click `запуск.bat` in the repository root on `backend/mongo`).
+
+Run backend rule tests:
+
+```powershell
+cd backend
+$env:MONGO_DB='cargoguard_test'
+.\.venv\Scripts\python -m pytest -q
+```
 
 ---
 <a id="ru"></a>
-Информационная система контроля целостности посылок, антифрода и эскроу-расчётов для C2C-доставок через сеть ПВЗ 5Post. Проект в активной разработке: модульный веб-фронтенд полностью работает автономно на `localStorage`, а серверная часть описана в контракте REST API и подготовлена в виде каркаса каталогов.
+Совместная информационная система контроля целостности посылок, антифрода и C2C-эскроу для сети пунктов выдачи 5Post. Проект разделён на две части: **фронтенд** сделал [mopspashka](https://github.com/mopspashka), **бэкенд** — [Clawdovik](https://github.com/Clawdovik).
 
-<!-- TODO: добавить скриншот рабочего стола контролёра, бухгалтерии и журнала операций -->
+<!-- TODO: добавить скриншоты интерфейса контролёра, бухгалтерии, админ-панели и журнала операций -->
 
-### Что умеет
+### Контрибьюторы и ветки
 
-- **Ролевой доступ (`controller`, `accounting`, `admin`)**: переключает доступные вкладки, права и карточку текущего сотрудника.
-- **Рабочий стол контролёра**: два потока проверки — обычная отправка (`warehouse_send`) и возврат из ПВЗ (`warehouse_return`) с делением на весовые группы (`0–3 кг`, `3–20 кг`, `20+ кг`), подсчётом выработки и журналом смены.
-- **Симуляция ИИ-сканирования QR и обязательный чек-лист**: кнопка подтверждения разблокируется только после сканирования QR-кода и отметки всех трёх пунктов проверки; отклонение по браку или подмене доступно сразу после скана.
-- **Бухгалтерия и эскроу-счета**: создание заказа с заморозкой суммы, автоматический расчёт комиссии 5Post (по умолчанию `3%`, продавцу — `97%`), закрытие сделки после выдачи (`deal_closed`) или перевод отказа в очередь возврата.
-- **Админ-панель и журнал операций**: настройка процента комиссии (`0–25%`) и тарифов по весу, таблица сотрудников, удаление заказов и записей журнала (для остальных ролей журнал работает в режиме `ReadOnly`), сброс демо-данных.
-- **Светлая и тёмная тема**: сохраняется в `localStorage` (`cargoguard_5post_theme_v1`).
+| Часть | Автор | Ветка | Что входит |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | [mopspashka](https://github.com/mopspashka) | `frontend/ui` | Модульный веб-интерфейс (`frontend/`), ролевая модель, поток сканирования QR, расчёт эскроу и 3% комиссии, светлая/тёмная тема, автономный режим на `localStorage` |
+| **Backend** | [Clawdovik](https://github.com/Clawdovik) | `backend/mongo` | Сервер на `FastAPI` + `MongoDB` (`pymongo`) в `backend/`, серверный расчёт весовых групп и комиссии, обязательная фотофиксация для `0–3 кг`, роль службы безопасности (`security`), автотесты на `pytest` |
+| **Обзор** | Общая | `main` | Точка входа в репозиторий, документация и базовая версия фронтенда |
 
-### Стек и архитектура
+### Основные возможности
 
-- **Фронтенд**: `HTML5`, `CSS3` (`variables.css`, `base.css`, `layout.css`, `components.css`, `animations.css`), `Vanilla JavaScript` — скрипты подключаются в порядке зависимостей, поэтому приложение работает даже при открытии через `file://` без сборки.
-- **Хранение и API**: по умолчанию данные хранятся в `StorageService` (`localStorage`); при запуске `ApiService` проверяет `GET http://127.0.0.1:8000/api/state` и при доступном сервере синхронизируется с ним.
-- **Контракт бэкенда (`backend/README.md`)**: `GET /api/state`, `POST /api/orders`, `POST /api/orders/:id/inspect`, `POST /api/orders/:id/complete`, `POST /api/orders/:id/return`, `POST /api/admin/settings`, `DELETE /api/orders/:id`, `DELETE /api/logs/:id` (серверная логика в `backend/database/`, `backend/models/`, `backend/routes/` находится на этапе разработки).
+- **Ролевой интерфейс**:
+  - **Контролёр (`controller`)**: проверка обычной отправки (`warehouse_send`) и возвратов из ПВЗ (`warehouse_return`), весовые категории (`0–3`, `3–20`, `20+` кг), симуляция ИИ-скана QR, обязательный чек-лист из 3 пунктов и учёт выработки за смену.
+  - **Бухгалтерия (`accounting`)**: создание заказа с заморозкой суммы, автоматический расчёт комиссии (по умолчанию `3%`, выплата продавцу `97%`), закрытие выдачи (`deal_closed`) или оформление отказа.
+  - **Администратор (`admin`)**: настройка процента комиссии (`0–25%`) и тарифов по весу, список сотрудников, удаление записей и сброс демо-данных.
+  - **Журнал операций**: история всех действий в режиме `ReadOnly` для рабочих ролей (на ветке `backend/mongo` добавлена отдельная роль `security`).
+- **Два режима работы**:
+  - **Автономный фронтенд (`main` / `frontend/ui`)**: открывается напрямую через `frontend/index.html` (работает по `file://`) и хранит состояние в `localStorage`.
+  - **Полный стенд (`backend/mongo`)**: подключается к `FastAPI` + `MongoDB` на `http://127.0.0.1:8000`, проверяет наличие кадра для посылок `0–3 кг` (`HTTP 409` при отсутствии фото) и сохраняет заказы/логи в базу `cargoguard`.
+
+### Стек
+
+- **Фронтенд (`frontend/ui`)**: `HTML5`, `CSS3` (переменные тем, адаптивные сетки, анимации), `Vanilla JavaScript` (`StorageService`, `ApiService`)
+- **Бэкенд (`backend/mongo`)**: `Python 3`, `FastAPI`, `Uvicorn`, `PyMongo` (`MongoDB`), `Pillow`, `pytest`, `httpx`
 
 ### Запуск
 
-1. Склонируйте репозиторий:
-   ```bash
-   git clone https://github.com/mopspashka/CargoGuard.git
-   cd CargoGuard
-   ```
-2. Откройте `frontend/index.html` напрямую в браузере или поднимите локальный сервер из каталога `frontend/`:
-   ```bash
-   python -m http.server 8080 --directory frontend
-   ```
-   После этого откройте `http://localhost:8080`.
+#### 1. Только фронтенд (`frontend/ui` или `main`)
+
+```bash
+git clone https://github.com/mopspashka/CargoGuard.git
+cd CargoGuard
+git checkout frontend/ui
+```
+
+Откройте `frontend/index.html` напрямую в браузере или запустите статический сервер:
+
+```bash
+python -m http.server 8080 --directory frontend
+```
+
+#### 2. Полный стенд с MongoDB (`backend/mongo`)
+
+Требуются **Python 3** и запущенная служба **MongoDB** на `127.0.0.1:27017`.
+
+```powershell
+git checkout backend/mongo
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+После запуска откройте `http://127.0.0.1:8000/` (на ветке `backend/mongo` также есть быстрый запуск через `запуск.bat` в корне репозитория).
+
+Прогон тестов правил приёмки:
+
+```powershell
+cd backend
+$env:MONGO_DB='cargoguard_test'
+.\.venv\Scripts\python -m pytest -q
+```

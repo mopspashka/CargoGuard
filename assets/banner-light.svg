@@ -1,21 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="176" viewBox="0 0 960 176" role="img" aria-label="CargoGuard — 5Post C2C Parcel Inspection and Escrow System">
-  <rect x="1" y="1" width="958" height="174" rx="10" fill="#f5f6ef" stroke="#cfd4c3" stroke-width="1"/>
-  <line x1="580" y1="1" x2="580" y2="175" stroke="#dfe3d5" stroke-width="1"/>
-  <rect x="24" y="1" width="54" height="2.5" rx="1" fill="#556629"/>
-  <rect x="604" y="1" width="54" height="2.5" rx="1" fill="#7c542b"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" role="img" aria-label="CargoGuard — 5Post C2C Parcel Inspection and Escrow System">
+  <defs>
+    <linearGradient id="cgTopLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="65%" stop-color="#15803D"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
 
-  <!-- Emblem: parcel shield & check -->
-  <rect x="24" y="46" width="68" height="68" rx="12" fill="#eceee3" stroke="#cfd4c3" stroke-width="1"/>
-  <path d="M58 60 L76 67 V80 C76 92 67 100 58 104 C49 100 40 92 40 80 V67 Z" fill="none" stroke="#556629" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M50 81 L55.5 86.5 L66 75" fill="none" stroke="#7c542b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Card Frame -->
+  <rect x="1" y="1" width="958" height="194" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <!-- Top Emerald Strip -->
+  <path d="M 1 13 Q 1 1 13 1 H 947 Q 959 1 959 13 V 38 H 1 Z" fill="url(#cgTopLight)"/>
+  <line x1="1" y1="38" x2="959" y2="38" stroke="#E2E8F0" stroke-width="1"/>
 
-  <text x="112" y="44" fill="#556629" font-family="ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">01 · WEB APPLICATION · WIP</text>
-  <text x="112" y="84" fill="#1b1e16" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="700">CargoGuard</text>
-  <text x="112" y="114" fill="#2c3024" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.5">5Post C2C parcel inspection, anti-fraud &amp; escrow</text>
-  <text x="112" y="138" fill="#5a604e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">Role-based controller, accounting, admin &amp; audit log UI</text>
+  <text x="24" y="24" fill="#ECFDF5" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.2">5POST × CARGOGUARD · C2C ESCROW SYSTEM</text>
+  <rect x="744" y="9" width="194" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.16" stroke="#A7F3D0" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="841" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" font-size="10.5" font-weight="600">AI QR SCAN · 3% ESCROW</text>
 
-  <text x="604" y="44" fill="#7c542b" font-family="ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">02 · STACK &amp; STATUS</text>
-  <text x="604" y="80" fill="#1b1e16" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600">HTML5 · CSS3 · Vanilla JS</text>
-  <text x="604" y="108" fill="#2c3024" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14">Runs standalone via localStorage</text>
-  <text x="604" y="134" fill="#5a604e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">Python REST API contract ready</text>
+  <!-- QR Scanner Icon -->
+  <rect x="26" y="64" width="76" height="76" rx="12" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.2"/>
+  <path d="M 40 86 V 76 H 50 M 78 76 H 88 V 86 M 40 118 V 128 H 50 M 78 128 H 88 V 118" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="49" y="85" width="30" height="30" rx="5" fill="#16A34A" fill-opacity="0.22" stroke="#22C55E" stroke-width="1.6"/>
+  <path d="M 56 100 L 62 106 L 73 94" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="34" y1="102" x2="94" y2="102" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+  <!-- Main Title & Subtitle -->
+  <text x="122" y="88" fill="#0F172A" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="30" font-weight="700">CargoGuard</text>
+  <text x="122" y="116" fill="#475569" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="14.5">Parcel integrity checks, anti-fraud &amp; escrow workflow</text>
+
+  <!-- Workflow Chips -->
+  <rect x="122" y="136" width="128" height="28" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="186" y="154" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">1 · ESCROW 3%</text>
+
+  <text x="260" y="154" fill="#94A3B8" font-family="Arial, sans-serif" font-size="13">→</text>
+
+  <rect x="278" y="136" width="136" height="28" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+  <text x="346" y="154" text-anchor="middle" fill="#15803D" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">2 · AI CHECKLIST</text>
+
+  <text x="424" y="154" fill="#94A3B8" font-family="Arial, sans-serif" font-size="13">→</text>
+
+  <rect x="442" y="136" width="136" height="28" rx="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="510" y="154" text-anchor="middle" fill="#B45309" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">3 · PVZ / RETURN</text>
+
+  <!-- Right Team / Branch Panel -->
+  <rect x="614" y="58" width="322" height="114" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="632" y="80" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="10.5" letter-spacing="1">TEAM &amp; BRANCHES</text>
+  <line x1="632" y1="88" x2="918" y2="88" stroke="#E2E8F0" stroke-width="1"/>
+
+  <circle cx="638" cy="108" r="4" fill="#16A34A"/>
+  <text x="650" y="112" fill="#0F172A" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600">mopspashka</text>
+  <text x="918" y="112" text-anchor="end" fill="#15803D" font-family="ui-monospace, Consolas, monospace" font-size="11.5">frontend/ui · JS</text>
+
+  <circle cx="638" cy="134" r="4" fill="#2563EB"/>
+  <text x="650" y="138" fill="#0F172A" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600">Clawdovik</text>
+  <text x="918" y="138" text-anchor="end" fill="#1D4ED8" font-family="ui-monospace, Consolas, monospace" font-size="11.5">backend/mongo · API</text>
+
+  <text x="632" y="160" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11">FastAPI · MongoDB · Vanilla JS</text>
 </svg>
