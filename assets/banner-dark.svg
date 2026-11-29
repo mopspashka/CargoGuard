@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="176" viewBox="0 0 960 176" role="img" aria-label="CargoGuard — 5Post C2C Parcel Inspection and Escrow System">
+  <rect x="1" y="1" width="958" height="174" rx="10" fill="#121411" stroke="#2b3024" stroke-width="1"/>
+  <line x1="580" y1="1" x2="580" y2="175" stroke="#22261d" stroke-width="1"/>
+  <rect x="24" y="1" width="54" height="2.5" rx="1" fill="#8f9e56"/>
+  <rect x="604" y="1" width="54" height="2.5" rx="1" fill="#b0824f"/>
+
+  <!-- Emblem: parcel shield & check -->
+  <rect x="24" y="46" width="68" height="68" rx="12" fill="#181b16" stroke="#2e3427" stroke-width="1"/>
+  <path d="M58 60 L76 67 V80 C76 92 67 100 58 104 C49 100 40 92 40 80 V67 Z" fill="none" stroke="#9fb063" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M50 81 L55.5 86.5 L66 75" fill="none" stroke="#c2935e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="112" y="44" fill="#9fb063" font-family="ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">01 · WEB APPLICATION · WIP</text>
+  <text x="112" y="84" fill="#eceee6" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="700">CargoGuard</text>
+  <text x="112" y="114" fill="#cdd1c3" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.5">5Post C2C parcel inspection, anti-fraud &amp; escrow</text>
+  <text x="112" y="138" fill="#9ca18e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">Role-based controller, accounting, admin &amp; audit log UI</text>
+
+  <text x="604" y="44" fill="#c2935e" font-family="ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">02 · STACK &amp; STATUS</text>
+  <text x="604" y="80" fill="#eceee6" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600">HTML5 · CSS3 · Vanilla JS</text>
+  <text x="604" y="108" fill="#cdd1c3" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14">Runs standalone via localStorage</text>
+  <text x="604" y="134" fill="#9ca18e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">Python REST API contract ready</text>
+</svg>
