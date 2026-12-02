@@ -3,10 +3,10 @@ from fastapi.responses import FileResponse
 
 from app.db import get_db, public
 from app.errors import AppError
-from app.security import password_matches
+from app.security import password_matches, require_role
 from app.services import orders as order_service
 from app.services.photos import photo_file
-from app.services.seed import state_payload
+from app.services.seed import reset_demo, state_payload
 
 router = APIRouter()
 
@@ -83,6 +83,12 @@ def send_return(order_id: str, body: dict):
 @router.post("/admin/settings")
 def settings(body: dict):
     return order_service.save_settings(get_db(), body)
+
+
+@router.post("/admin/reset-demo")
+def admin_reset_demo(body: dict):
+    require_role(body.get("role"), "delete")
+    return reset_demo(get_db())
 
 
 @router.delete("/orders/{order_id}")

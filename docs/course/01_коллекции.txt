@@ -1,14 +1,45 @@
-База cargoguard, четыре коллекции.
+База cargoguard, нормализованная схема ветки backend/mongo-schema.
 
-users. Учётная запись роли. Пароль хранится как хеш PBKDF2, в ответ API хеш не отдаётся.
-orders. Заказ экрана: QR, масса, группа, товар, стороны, сумма, стадия, статус денег, путь к фото, шаги.
-Группу пишет сервер: до 3 кг это 0-3, до 20 кг это 3-20, дальше 20+. В задании тяжёлая группа называется 20-100+ кг.
-logs. Кто выполнил действие, по какому заказу и с каким исходом.
-settings. Процент комиссии, три тарифа и тексты шагов. Границы массы в settings не лежат.
+Справочники
+points. Пункт выдачи или служебная точка: id, code, name, kind.
+roles. Роль стенда: id, code, label.
+permissions. Матрица прав: roleId, role, action.
+weight_groups. Подписи групп 0-3, 3-20, 20+. Пороги 3 кг и 20 кг в этой коллекции не хранятся.
+tariffs. Ставка оплаты за группу: weightGroupId, groupCode, amount.
+checklist_steps. Тексты шагов осмотра: direction send/return, position, text.
+settings. Общие параметры стенда. Сейчас commissionRate. Тарифы и шаги для API собираются из tariffs и checklist_steps.
 
-Стадии заказа: warehouse_send, in_pvz, warehouse_return, deal_closed, return_completed, dispute_closed, cancelled_defect.
-Нет фото у группы 0-3 кг: стадия warehouse_send сохраняется, это не спор.
-Спор: возврат уже на проверке, и контролер не подтверждает вложение.
+Участники
+users. Сотрудник: login, roleId, pointId, passwordHash. Поле point для экрана заполняется из points.
+buyers. Покупатель отправления.
+sellers. Продавец отправления.
 
-Индексы: уникальные id и login, уникальные id и qr заказа, стадия заказа, id и boxId журнала.
-Второй щелчок закрытия не создаёт вторую строку: сервер меняет заказ только из ожидаемой стадии.
+Операции
+orders. Заказ: qr, weightKg, group, weightGroupId, pointId, buyerId, sellerId, photoId, stage.
+  Для экрана по-прежнему отдаются buyer, seller, photoPath.
+photos. Файл кадра: orderId, fileName, userId.
+inspections. Результат осмотра: orderId, direction, approved, steps, userId.
+order_status_history. Смена этапа: orderId, fromStage, toStage.
+logs. Журнал действий: orderId, boxId, userId, status, actor.
+
+Связи
+points 1:N users
+points 1:N orders
+roles 1:N users
+roles 1:N permissions
+buyers 1:N orders
+sellers 1:N orders
+weight_groups 1:N orders
+weight_groups 1:N tariffs
+orders 1:N photos
+orders 1:N inspections
+orders 1:N order_status_history
+orders 1:N logs
+users 1:N logs
+
+Правила
+Группу по массе пишет сервер. До 3 кг это 0-3, до 20 кг это 3-20, дальше 20+.
+Нет фото у группы 0-3 кг: этап не меняется, это не спор.
+Повтор того же закрытия вторую строку журнала не пишет.
+Сброс учебных данных: POST /api/admin/reset-demo с ролью admin.
+Кнопка «Сбросить демо-данные» на экране администратора вызывает этот адрес.

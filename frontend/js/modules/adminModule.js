@@ -40,7 +40,27 @@ async function adminDeleteOrder(boxId) {
   showToast(`Заказ ${boxId} удален Администратором`);
 }
 
-function adminResetDemoData() {
+async function adminResetDemoData() {
+  if (ApiService.isBackendConnected) {
+    const res = await ApiService.post("/api/admin/reset-demo", {
+      role: AppState.currentRole,
+      actorName: document.getElementById("activeUserName").textContent
+    });
+    if (serverRefused(res)) return;
+    const state = await ApiService.checkConnection();
+    if (state) {
+      AppState.commissionRate = state.commissionRate;
+      AppState.tariffs = state.tariffs;
+      AppState.users = state.users;
+      AppState.orders = state.orders;
+      AppState.logs = state.logs;
+      if (state.steps) AppState.steps = state.steps;
+      StorageService.saveState(AppState);
+      renderAll();
+      showToast("Учебные данные MongoDB сброшены");
+      return;
+    }
+  }
   const fresh = StorageService.resetState();
   AppState.commissionRate = fresh.commissionRate;
   AppState.tariffs = fresh.tariffs;

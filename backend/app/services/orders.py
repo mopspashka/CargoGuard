@@ -8,7 +8,16 @@ from app.security import require_role
 from app.services.journal import add_log, next_id
 from app.services.money import rub, split_amount
 from app.services.photos import save_stand_card, save_upload
-from app.services.seed import load_settings, new_qr
+from app.services.refs import (
+    default_order_point_id,
+    record_inspection,
+    record_photo,
+    record_status,
+    upsert_buyer,
+    upsert_seller,
+    weight_group_doc,
+)
+from app.services.seed import load_settings, new_qr, sync_settings_view
 from app.services.weight import group_for_weight
 
 
@@ -19,7 +28,7 @@ def _order(db, order_id: str) -> dict:
     return doc
 
 
-def _move(db, order: dict, target: str, fields: dict) -> dict:
+def _move(db, order: dict, target: str, fields: dict, role: str = "", actor_name: str = "") -> dict:
     # Условие по текущей стадии не даёт второму щелчку создать вторую закрытую запись.
     updated = db.orders.find_one_and_update(
         {"id": order["id"], "stage": order["stage"]},
@@ -31,6 +40,7 @@ def _move(db, order: dict, target: str, fields: dict) -> dict:
         if fresh["stage"] == target:
             return fresh
         raise AppError(409, "Состояние заказа уже изменилось")
+    record_status(db, updated, order["stage"], target, role, actor_name)
     return updated
 
 
@@ -61,18 +71,26 @@ def create_order(db, body: dict) -> dict:
         raise AppError(400, "Нужны товар, покупатель и продавец")
     group = group_for_weight(weight)
     settings_doc = load_settings(db)
+    group_doc = weight_group_doc(db, group)
+    buyer_doc = upsert_buyer(db, buyer, str(body.get("buyerPhone") or ""), str(body.get("buyerAccount") or ""))
+    seller_doc = upsert_seller(db, seller, str(body.get("sellerAccount") or ""))
+    point_id = default_order_point_id(db, body.get("role"))
     order = {
         "id": next_id(db, "orders", "BOX-"),
         "qr": new_qr(db),
         "group": group,
+        "weightGroupId": group_doc["id"],
         "weightKg": weight,
         "name": name,
         "specs": str(body.get("specs") or "Стандартная комплектация"),
         "seller": seller,
+        "sellerId": seller_doc["id"],
         "sellerAccount": str(body.get("sellerAccount") or ""),
         "buyer": buyer,
+        "buyerId": buyer_doc["id"],
         "buyerPhone": str(body.get("buyerPhone") or ""),
         "buyerAccount": str(body.get("buyerAccount") or ""),
+        "pointId": point_id,
         "amount": amount,
         "commission": 0,
         "sellerPayout": 0,
@@ -82,9 +100,11 @@ def create_order(db, body: dict) -> dict:
         "stage": "warehouse_send",
         "moneyStatus": "Заморожены (Эскроу 5Post)",
         "photoPath": "",
+        "photoId": "",
         "createdAt": datetime.now().isoformat(timespec="seconds"),
     }
     db.orders.insert_one(order)
+    record_status(db, order, "", "warehouse_send", body.get("role") or "", str(body.get("actorName") or ""))
     rate = settings_doc["commissionRate"]
     commission, _payout = split_amount(amount, rate)
     log = add_log(
@@ -108,9 +128,17 @@ def attach_photo(db, order_id: str, body: dict, payload: bytes | None) -> dict:
         name = save_upload(order_id, payload)
     else:
         name = save_stand_card(order)
+    photo = record_photo(
+        db,
+        order,
+        name,
+        body.get("role") or "",
+        str(body.get("actorName") or ""),
+        "upload" if payload else "stand-card",
+    )
     updated = db.orders.find_one_and_update(
         {"id": order_id},
-        {"$set": {"photoPath": name}},
+        {"$set": {"photoPath": name, "photoId": photo["id"]}},
         return_document=ReturnDocument.AFTER,
     )
     if had_photo:
@@ -201,6 +229,18 @@ def inspect_order(db, order_id: str, body: dict) -> dict:
             "defects": note or order.get("defects") or "Нет",
             "steps": steps,
         },
+        body.get("role") or "",
+        str(body.get("actorName") or ""),
+    )
+    record_inspection(
+        db,
+        updated,
+        direction,
+        approved,
+        steps,
+        body.get("role") or "",
+        str(body.get("actorName") or ""),
+        note,
     )
     log = add_log(
         db,
@@ -235,6 +275,8 @@ def complete_order(db, order_id: str, body: dict) -> dict:
             "sellerPayout": payout,
             "moneyStatus": f"Выплачено продавцу {rub(payout)} ₽ (Комиссия {pct}%: {rub(commission)} ₽)",
         },
+        body.get("role") or "",
+        str(body.get("actorName") or ""),
     )
     log = add_log(
         db,
@@ -256,7 +298,14 @@ def return_order(db, order_id: str, body: dict) -> dict:
         return {"order": public(order), "repeated": True}
     if order["stage"] != "in_pvz":
         raise AppError(409, "Отказ принимается из пункта выдачи")
-    updated = _move(db, order, "warehouse_return", {"moneyStatus": "Заморожены (Возврат из ПВЗ)"})
+    updated = _move(
+        db,
+        order,
+        "warehouse_return",
+        {"moneyStatus": "Заморожены (Возврат из ПВЗ)"},
+        body.get("role") or "",
+        str(body.get("actorName") or ""),
+    )
     log = add_log(
         db,
         updated,
@@ -287,7 +336,7 @@ def save_settings(db, body: dict) -> dict:
         if value <= 0:
             raise AppError(400, "Тариф должен быть больше нуля")
         tariffs[key] = value
-    db.settings.update_one({"_id": "app"}, {"$set": {"commissionRate": rate, "tariffs": tariffs}})
+    sync_settings_view(db, rate, tariffs)
     return {"commissionRate": rate, "tariffs": tariffs}
 
 
@@ -296,6 +345,9 @@ def delete_order(db, order_id: str, role: str | None, actor_name: str) -> dict:
     order = _order(db, order_id)
     log = add_log(db, order, "Администратор", "Заказ удалён", role or "admin", actor_name, False, 0)
     db.orders.delete_one({"id": order_id})
+    db.photos.delete_many({"orderId": order_id})
+    db.inspections.delete_many({"orderId": order_id})
+    db.order_status_history.delete_many({"orderId": order_id})
     return {"deleted": order_id, "log": log}
 
 

@@ -203,6 +203,24 @@ def test_login(client):
     record("В ответе нет хеша пароля", "passwordHash" not in ok.json()["user"], str(ok.json()["user"].keys()))
 
 
+def test_normalized_schema_and_reset(client):
+    state = client.get("/api/state").json()
+    schema = state.get("schema") or {}
+    record("Справочник пунктов заполнен", schema.get("points", 0) >= 4, str(schema))
+    record("Справочник ролей заполнен", schema.get("roles", 0) >= 4, str(schema))
+    record("Матрица прав заполнена", schema.get("permissions", 0) >= 7, str(schema))
+    record("Группы массы как справочник", schema.get("weight_groups", 0) == 3, str(schema))
+    order = _create(client, 2.4, amount=65000)
+    record("У заказа есть buyerId и pointId", bool(order.get("buyerId") and order.get("pointId")), str(order))
+    denied = client.post("/api/admin/reset-demo", json={"role": "controller"})
+    record("Сброс демо закрыт для контролера", denied.status_code == 403, denied.text)
+    reset = client.post("/api/admin/reset-demo", json={"role": "admin"})
+    body = reset.json()
+    record("Администратор сбрасывает учебные данные", reset.status_code == 200 and body.get("ok") is True, str(body))
+    after = client.get("/api/state").json()
+    record("После сброса снова есть учебные заказы", len(after.get("orders") or []) >= 7, str(len(after.get("orders") or [])))
+
+
 @pytest.fixture(scope="session", autouse=True)
 def save_checks():
     yield

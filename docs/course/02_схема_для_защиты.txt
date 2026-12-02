@@ -1,0 +1,41 @@
+Что говорить по нормализованной схеме Cargo Guard
+
+Почему раньше казалось мало таблиц
+Первая серверная ветка хранила часть справочников внутри документов.
+Для защиты схема приведена к виду, близкому к реляционной: отдельные коллекции и ключи связей.
+
+Сколько коллекций
+Около 15:
+points, roles, permissions, weight_groups, tariffs, checklist_steps,
+users, buyers, sellers,
+orders, photos, inspections, order_status_history, logs, settings.
+
+Главные связи
+points 1:N users
+points 1:N orders
+roles 1:N users
+roles 1:N permissions
+buyers 1:N orders
+sellers 1:N orders
+orders 1:N logs
+orders 1:N photos
+orders 1:N inspections
+orders 1:N order_status_history
+
+Почему пункт выдачи отдельный
+Пункт - справочник. У сотрудника и у заказа есть pointId.
+Это отвечает замечанию про отдельную таблицу пункта и пользователей.
+
+Что не вынесено в базу специально
+Границы массы 3 кг и 20 кг. Их считает только сервер.
+В weight_groups лежат подписи групп, не пороги.
+
+Как показать живо
+1. Compass: список коллекций базы cargoguard.
+2. points и users: у пользователя поле pointId.
+3. orders: поля buyerId, sellerId, pointId, weightGroupId.
+4. Админ на сайте: Сбросить демо-данные.
+5. Refresh в Compass: учебный набор пересоздан.
+
+Рисунок
+рис_прил_схема_нормализованная.png

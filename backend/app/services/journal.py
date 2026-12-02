@@ -25,11 +25,14 @@ def add_log(db, order: dict, flow: str, status: str, role: str, actor_name: str,
     actor = actor_name.strip() if actor_name else label
     if not actor.endswith(")"):
         actor = f"{actor} ({label})"
+    user = db.users.find_one({"role": role}) if role else None
     doc = {
         "id": next_id(db, "logs", "LOG-"),
         "time": now_hm(),
         "createdAt": datetime.now().isoformat(timespec="seconds"),
         "boxId": order["id"],
+        "orderId": order["id"],
+        "userId": user["id"] if user else "",
         "qr": order["qr"],
         "flow": flow,
         "item": order["name"],
